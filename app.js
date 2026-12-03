@@ -229,11 +229,13 @@
     }
     if (degisti) kaydet();
   }
+  let tarihDuzenle = false;
   function gunYaz() {
     yilIlerlet();
     const b = durum.baslangic;
-    $('gunYok').hidden = !!b; $('gunVar').hidden = !b;
-    if (!b) return;
+    const sec = !b || tarihDuzenle;
+    $('gunYok').hidden = !sec; $('gunVar').hidden = sec;
+    if (sec) return;
     const zg = Z.zekatGunu(b), kalan = Z.gunFarki(Z.bugun(), zg), odendi = verildi(zg);
     const sayac = $('sayac');
     sayac.className = odendi ? 'verildi' : kalan > 30 ? '' : kalan > 0 ? 'yakin' : 'geldi';
@@ -248,17 +250,22 @@
     $('btnVerdim').hidden = odendi;
   }
   $('girBaslangic').max = Z.bugun();
-  $('girBaslangic').addEventListener('change', () => {
-    const t = $('girBaslangic').value;
-    if (!t) return;
-    durum.baslangic = t > Z.bugun() ? Z.bugun() : t;
+  // Tarih yazarken her rakamda kaydetme: sadece "Tamam"a basınca al
+  $('girBaslangic').min = '1990-01-01';
+  $('girBaslangic').addEventListener('input', () => { $('tarihUyari').hidden = true; });
+  $('btnTarihTamam').onclick = () => {
+    const t = $('girBaslangic').value, uyari = $('tarihUyari');
+    const hata = !t ? 'Önce bir tarih seç.' : t < '1990-01-01' ? 'Yıl çok eski görünüyor, tarihi kontrol et.' : t > Z.bugun() ? 'İleri bir tarih seçilemez.' : null;
+    if (hata) { uyari.textContent = '⚠️ ' + hata; uyari.hidden = false; return; }
+    uyari.hidden = true;
+    durum.baslangic = t; tarihDuzenle = false;
     kaydet(); hepsiniGuncelle();
-  });
-  $('btnBugun').onclick = () => { durum.baslangic = Z.bugun(); kaydet(); hepsiniGuncelle(); };
-  $('btnTarihDegis').onclick = () => { $('girBaslangic').value = durum.baslangic; durum.baslangic = null; kaydet(); gunYaz(); };
+  };
+  $('btnBugun').onclick = () => { durum.baslangic = Z.bugun(); tarihDuzenle = false; kaydet(); hepsiniGuncelle(); };
+  $('btnTarihDegis').onclick = () => { $('girBaslangic').value = durum.baslangic; tarihDuzenle = true; gunYaz(); };
   $('btnSifirlandi').onclick = () => {
     if (!confirm('Malın tamamen bittiyse (sıfıra indiyse) zekât yılı yeniden başlar. Malın yeniden nisaba ulaştığı günü seçeceksin. Devam edilsin mi?')) return;
-    durum.baslangic = null; $('girBaslangic').value = ''; kaydet(); hepsiniGuncelle();
+    durum.baslangic = null; tarihDuzenle = false; $('girBaslangic').value = ''; kaydet(); hepsiniGuncelle();
   };
   $('btnVerdim').onclick = () => {
     const r = Z.hesapla(durum.kalemler, fiyat, durum.olcu);

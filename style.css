@@ -57,6 +57,8 @@ p { line-height: 1.45; }
 /* Gün kartı */
 .tarih-satir { display: flex; gap: 8px; }
 .tarih-satir input { flex: 1; min-width: 0; }
+.bugun { margin-top: 8px; }
+.uyari[hidden] { display: none; }
 input[type="date"], input[type="text"], select {
   font-size: 16px; padding: 9px 10px; border-radius: 10px;
   border: 1px solid #ffffff38; background: #1e060c; color: var(--yazi); color-scheme: dark;

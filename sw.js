@@ -4,7 +4,7 @@
 // Fiyatlar burada saklanmaz (uygulama son fiyatı kendisi hatırlar).
 // =============================================================
 
-const ONBELLEK = 'zekat-defteri-v1';
+const ONBELLEK = 'zekat-defteri-v2';
 const DOSYALAR = [
   './', 'index.html', 'style.css', 'app.js', 'zekat-hesap.js',
   'manifest.webmanifest', 'ikonlar/ikon-192.png', 'ikonlar/ikon-512.png',
