@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Zekât Defteri</title>
+  <meta name="description" content="Hanefî mezhebine göre zekât günü ve zekât tutarı hesaplama: nakit, döviz, altın, gümüş, ticaret malı, alacak ve borçlar.">
+  <meta name="theme-color" content="#4a1020">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Zekât Defteri">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="ikonlar/ikon-192.png">
+  <link rel="apple-touch-icon" href="ikonlar/ikon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header id="baslik">
+    <img src="ikonlar/ikon-192.png" alt="" class="kucuk-logo">
+    <h1>Zekât Defteri</h1>
+    <button id="btnKurallar" class="ust-dugme" aria-label="Kurallar">📖</button>
+    <button id="btnAyarlar" class="ust-dugme" aria-label="Ayarlar">⚙️</button>
+  </header>
+
+  <main>
+    <!-- Gün hesabı -->
+    <section class="kart" id="gunKart">
+      <h2>📅 Zekât günü</h2>
+      <div id="gunYok">
+        <p>Malın <b>nisaba ilk ne zaman ulaştı?</b> O günden bir hicrî yıl (yaklaşık 354 gün) sonra zekât vaktin gelir.</p>
+        <div class="tarih-satir">
+          <input id="girBaslangic" type="date" aria-label="Nisaba ulaştığın tarih">
+          <button id="btnBugun" class="ikinci">Bugün</button>
+        </div>
+        <p class="not">Tam bilmiyorsan aşağı yukarı bir gün seç. Pek çok kişi her yıl aynı günü (örneğin Ramazan'ın ilk günü) kendine zekât günü yapar.</p>
+      </div>
+      <div id="gunVar" hidden>
+        <div id="sayac"><b id="sayacSayi">–</b><span id="sayacYazi"></span></div>
+        <p id="gunTarih"></p>
+        <p id="gunBas" class="not"></p>
+        <div class="dugmeler">
+          <button id="btnVerdim" class="ana-kucuk">✔ Zekâtımı verdim</button>
+          <button id="btnTarihDegis" class="ikinci">✏️ Tarihi değiştir</button>
+          <button id="btnSifirlandi" class="ikinci">⛔ Malım tamamen bitti</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mallar -->
+    <section class="kart" id="mallar">
+      <h2>💰 Mallarım</h2>
+      <p class="not">Zekât gününde elinde ne varsa onu yaz. Oturduğun ev, binitin, ev eşyan zekâta girmez.</p>
+      <div id="gruplar"></div>
+    </section>
+
+    <!-- Sonuç -->
+    <section class="kart" id="sonucKart">
+      <h2>🧮 Hesap</h2>
+      <div id="sonucDetay"></div>
+    </section>
+
+    <!-- Fiyatlar -->
+    <section class="kart" id="fiyatKart">
+      <h2>💱 Fiyatlar</h2>
+      <p class="not" id="fiyatDurum">Fiyatlar alınıyor…</p>
+      <div id="fiyatListe"></div>
+      <div class="dugmeler">
+        <button id="btnFiyatYenile" class="ikinci">↻ Fiyatları yenile</button>
+      </div>
+    </section>
+
+    <!-- Geçmiş -->
+    <section class="kart" id="gecmisKart" hidden>
+      <h2>📜 Verdiğim zekâtlar</h2>
+      <ul id="gecmisListe"></ul>
+    </section>
+
+    <p class="alt-not">🔒 Yazdıkların sadece bu telefonda saklanır, hiçbir yere gönderilmez. İnternetten yalnızca güncel altın ve döviz fiyatları okunur.</p>
+  </main>
+
+  <!-- Altta sabit: zekât tutarı -->
+  <div id="altCubuk">
+    <span id="altYazi">Zekâtın</span>
+    <b id="altTutar">–</b>
+  </div>
+
+  <!-- Açılış -->
+  <div id="acilis" class="perde">
+    <div class="pencere orta">
+      <img src="ikonlar/ikon-192.png" alt="" class="logo">
+      <h1>Zekât Defteri</h1>
+      <p>Hanefî mezhebine göre <b>zekât gününü</b> ve <b>zekât tutarını</b> hesaplar.</p>
+      <ol>
+        <li>Malının nisaba ilk ulaştığı günü seç; uygulama zekât gününe kaç gün kaldığını sayar.</li>
+        <li>Nakit, döviz, altın, gümüş, ticaret malı, alacak ve borçlarını yaz.</li>
+        <li>Güncel fiyatlarla toplam hesaplanır; nisabı geçiyorsan <b>kırkta biri</b> zekâtındır.</li>
+      </ol>
+      <p class="not">🔒 Yazdıkların sadece bu telefonda kalır.</p>
+      <button id="btnBasla" class="ana">Başla</button>
+    </div>
+  </div>
+
+  <!-- Ayarlar -->
+  <div id="ayarPerde" class="perde" hidden>
+    <div class="pencere">
+      <h2>⚙️ Ayarlar</h2>
+      <h3>Nisap ölçüsü</h3>
+      <label class="secenek"><input type="radio" name="olcu" value="altin"> <span><b>80,18 gram altın</b> (Diyanet)</span></label>
+      <label class="secenek"><input type="radio" name="olcu" value="gumus"> <span><b>595 gram gümüş</b> (fakirin lehine; daha az malla zekât gerekir)</span></label>
+      <h3>Veriler</h3>
+      <p class="not">Bilgilerin sadece bu telefonun tarayıcısında saklanır. Tarayıcı verilerini silersen bunlar da silinir.</p>
+      <button id="btnHepsiniSil" class="tehlike">🗑️ Bütün bilgilerimi sil</button>
+      <button class="kapat ana">Tamam</button>
+    </div>
+  </div>
+
+  <!-- Kurallar -->
+  <div id="kurallarPerde" class="perde" hidden>
+    <div class="pencere">
+      <h2>📖 Hanefî mezhebine göre zekât</h2>
+      <h3>Kim zekât verir?</h3>
+      <ul>
+        <li>Müslüman, akıllı, ergenlik çağına girmiş ve temel ihtiyaçları ile borçları dışında <b>nisap</b> kadar malı olan.</li>
+        <li><b>Nisap:</b> 80,18 gram altın ya da bunun değeri (Diyanet). Hanefî kitaplarında 595 gram gümüş ölçüsü de vardır; bazı âlimler fakirin lehine olduğu için parada gümüşü tercih eder.</li>
+      </ul>
+      <h3>Ne zaman?</h3>
+      <ul>
+        <li>Malın nisaba ulaştığı günden <b>bir hicrî yıl</b> (yaklaşık 354 gün) geçince.</li>
+        <li>Yılın <b>başında ve sonunda</b> nisap olması yeter; arada nisabın altına düşmek sayacı bozmaz. Mal tamamen <b>sıfıra</b> inerse sayaç yeniden başlar.</li>
+        <li>Yıl içinde gelen yeni mal (maaş, kira, hediye) ayrıca bir yıl beklemez; yıl dolunca hepsiyle birlikte hesaplanır.</li>
+        <li>Vakti gelmeden önce de verilebilir.</li>
+      </ul>
+      <h3>Hangi mallar?</h3>
+      <ul>
+        <li>Nakit, bankadaki para, döviz, <b>altın ve gümüş</b> (Hanefî'de takı ve bilezik de dahil), satmak için alınmış <b>ticaret malı</b>, geri alınacağı beklenen <b>alacaklar</b>.</li>
+        <li><b>Kira:</b> Kiraya verilen ev ya da dükkânın kendisi zekâta girmez. Alınan kiralar birikmişse paran sayılır; ödenmemiş kira alacaktır.</li>
+        <li>Oturulan ev, binilen araba, ev eşyası, giyecek, iş aletleri zekâta girmez.</li>
+        <li><b>Borçlar</b> düşülür. Uzun vadeli kredilerde bu yıl ödenecek taksitler düşülür.</li>
+      </ul>
+      <h3>Ne kadar?</h3>
+      <ul>
+        <li>Borçlar düşüldükten sonra kalanın <b>kırkta biri (%2,5)</b>.</li>
+        <li>Zekât; fakire, yoksula, borçluya, yolda kalmışa ve Kur'an'da sayılan diğer yerlere verilir. Anne, baba, dede, nine, çocuk, torun ve eşe verilmez.</li>
+      </ul>
+      <p class="not">⚠️ Altın ve döviz için kuyumcu / banka <b>alış</b> fiyatı (bozdurunca eline geçen) kullanılır; istersen fiyatları kendin değiştirebilirsin. Kendi özel durumun için Diyanet'e (ALO 190) ya da bir hocaya danışabilirsin.</p>
+      <button class="kapat ana">Anladım</button>
+    </div>
+  </div>
+
+  <!-- Zekât verdim -->
+  <div id="verdimPerde" class="perde" hidden>
+    <div class="pencere">
+      <h2>✔ Zekâtımı verdim</h2>
+      <p>Verdiğin tutarı yaz. Kayda geçer ve bir sonraki zekât günü sayılmaya başlar.</p>
+      <label class="etiket">Verdiğim zekât (₺)</label>
+      <input id="girVerilen" type="text" inputmode="decimal" class="buyuk-girdi">
+      <label class="etiket">Hangi tarihte verdim?</label>
+      <input id="girVerilenTarih" type="date" class="buyuk-girdi">
+      <button id="btnVerdimKaydet" class="ana">Kaydet</button>
+      <button class="kapat ikinci tam">Vazgeç</button>
+    </div>
+  </div>
+
+  <script src="zekat-hesap.js"></script>
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

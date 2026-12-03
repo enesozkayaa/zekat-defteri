@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<!--
+  Zekât Defteri - uygulama simgesini çizer. Adres sonuna ?boyut=512&pay=0.08 yazılır.
+  PNG'ye çevirmek için (Edge görünmez modda ekran görüntüsü alır):
+    msedge --headless --user-data-dir=<geçici klasör> --hide-scrollbars --window-size=512,512 --screenshot=ikonlar/ikon-512.png "file:///.../araclar/ikon-ciz.html?boyut=512&pay=0.08"
+-->
+<html>
+<head>
+<meta charset="UTF-8">
+<style>html, body { margin: 0; background: #1e060c; overflow: hidden; } canvas { display: block; }</style>
+</head>
+<body>
+<script>
+  const ayar = new URLSearchParams(location.search);
+  const boyut = +(ayar.get('boyut') || 512);
+  const pay = +(ayar.get('pay') || 0.08);
+  const c = document.createElement('canvas');
+  c.width = c.height = boyut;
+  document.body.appendChild(c);
+  const g = c.getContext('2d');
+  g.scale(boyut / 512, boyut / 512);
+
+  const arka = g.createRadialGradient(256, 150, 20, 256, 256, 430);
+  arka.addColorStop(0, '#a33250'); arka.addColorStop(0.5, '#4a1020'); arka.addColorStop(1, '#1a050a');
+  g.fillStyle = arka; g.fillRect(0, 0, 512, 512);
+
+  g.save();
+  const k = 1 - pay * 2;
+  g.translate(256, 256); g.scale(k, k); g.translate(-256, -256);
+
+  // Açık defter
+  g.fillStyle = '#7a1a30';
+  g.beginPath(); g.roundRect(56, 196, 400, 250, 22); g.fill();
+  const sayfa = (x1, x2, ic) => {
+    g.fillStyle = '#fbf1e2';
+    g.beginPath();
+    g.moveTo(x1, 210); g.quadraticCurveTo((x1 + ic) / 2, 196, ic, 222);
+    g.lineTo(ic, 428); g.quadraticCurveTo((x1 + ic) / 2, 404, x1, 420); g.closePath(); g.fill();
+    // satırlar
+    g.strokeStyle = '#c9a98a'; g.lineWidth = 6; g.lineCap = 'round';
+    for (let y = 262; y <= 382; y += 30) {
+      const a = Math.min(x1, ic) + 28, b = Math.max(x1, ic) - 28;
+      g.beginPath(); g.moveTo(a, y); g.lineTo(b, y); g.stroke();
+    }
+  };
+  sayfa(76, 256, 256);
+  sayfa(436, 256, 256);
+  g.strokeStyle = '#b08a5a'; g.lineWidth = 5;
+  g.beginPath(); g.moveTo(256, 222); g.lineTo(256, 428); g.stroke();
+
+  // Altın para yığını
+  const para = (x, y) => {
+    g.fillStyle = '#b8841f'; g.beginPath(); g.ellipse(x, y + 12, 70, 22, 0, 0, 7); g.fill();
+    g.fillRect(x - 70, y, 140, 12);
+    const p = g.createLinearGradient(x - 70, y, x + 70, y);
+    p.addColorStop(0, '#ffe9a0'); p.addColorStop(0.5, '#f2c54e'); p.addColorStop(1, '#d99f2a');
+    g.fillStyle = p; g.beginPath(); g.ellipse(x, y, 70, 22, 0, 0, 7); g.fill();
+    g.strokeStyle = '#b8841f'; g.lineWidth = 4; g.beginPath(); g.ellipse(x, y, 52, 15, 0, 0, 7); g.stroke();
+  };
+  [250, 226, 202, 178].forEach(y => para(256, y));
+  g.fillStyle = '#8a5a00'; g.font = '900 30px system-ui, Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('1/40', 256, 179);
+
+  // Hilal
+  g.save();
+  g.beginPath(); g.arc(412, 92, 40, 0, 7); g.clip();
+  g.fillStyle = '#ffdf8a'; g.beginPath(); g.arc(412, 92, 40, 0, 7); g.arc(430, 80, 35, 0, 7); g.fill('evenodd');
+  g.restore();
+  g.fillStyle = '#ffdf8a';
+  g.beginPath();
+  for (let i = 0; i < 10; i++) { const r = i % 2 ? 7 : 16, a = -Math.PI / 2 + i * Math.PI / 5; g.lineTo(446 + r * Math.cos(a), 96 + r * Math.sin(a)); }
+  g.closePath(); g.fill();
+
+  g.restore();
+</script>
+</body>
+</html>
